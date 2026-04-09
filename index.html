@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Interactive Logic Gate Generator – visualize AND, OR, NOT, NAND, NOR, XOR, XNOR gates with diagrams, truth tables, and step-by-step explanations." />
+  <title>Logic Gate Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⊕</span>
+        <span class="logo-text">Logic<span class="accent">Gate</span> Generator</span>
+      </div>
+      <p class="header-sub">Visualize · Simulate · Learn Digital Logic</p>
+    </div>
+  </header>
+
+  <!-- Main layout -->
+  <main class="container">
+
+    <!-- ── Control Panel ── -->
+    <section class="panel control-panel glass">
+      <h2 class="panel-title">
+        <span class="title-icon">🎛️</span> Gate Builder
+      </h2>
+
+      <!-- Gate selector -->
+      <div class="field-group">
+        <label class="field-label">Select Logic Gate</label>
+        <div class="gate-grid" id="gateGrid">
+          <button class="gate-btn active" data-gate="AND" title="AND gate">AND</button>
+          <button class="gate-btn" data-gate="OR" title="OR gate">OR</button>
+          <button class="gate-btn" data-gate="NOT" title="NOT gate">NOT</button>
+          <button class="gate-btn" data-gate="NAND" title="NAND gate">NAND</button>
+          <button class="gate-btn" data-gate="NOR" title="NOR gate">NOR</button>
+          <button class="gate-btn" data-gate="XOR" title="XOR gate">XOR</button>
+          <button class="gate-btn" data-gate="XNOR" title="XNOR gate">XNOR</button>
+          <button class="gate-btn" data-gate="BUFFER" title="BUFFER gate">BUF</button>
+        </div>
+      </div>
+
+      <!-- Input section -->
+      <div class="field-group" id="inputSection">
+        <label class="field-label">Input Values</label>
+        <div class="input-row" id="inputRow">
+          <!-- Dynamically filled -->
+        </div>
+      </div>
+
+      <!-- Custom multi-input -->
+      <div class="field-group" id="multiInputSection" style="display:none">
+        <label class="field-label">
+          Number of Inputs
+        </label>
+        <div class="input-field-wrapper">
+          <input type="number" id="inputCountSlider" min="2" max="10" value="2" class="styled-number-input" />
+          <span class="input-limit-hint">Range: 2-6</span>
+        </div>
+      </div>
+
+      <!-- Compute button -->
+      <button class="compute-btn" id="computeBtn">
+        <span class="btn-icon">⚡</span> Generate Gate
+      </button>
+    </section>
+
+    <!-- ── SVG Diagram Panel ── -->
+    <section class="panel diagram-panel glass">
+      <h2 class="panel-title">
+        <span class="title-icon">📐</span> Gate Diagram
+      </h2>
+      <div class="diagram-wrapper" id="diagramWrapper">
+        <svg id="gateSVG" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+          <!-- Filled dynamically -->
+        </svg>
+        <div class="signal-labels" id="signalLabels"></div>
+      </div>
+      <div class="gate-info" id="gateInfo">
+        <span class="info-name" id="infoName">AND Gate</span>
+        <span class="info-op" id="infoOp">A · B</span>
+      </div>
+    </section>
+
+    <!-- ── Output Panel ── -->
+    <section class="panel output-panel glass">
+      <h2 class="panel-title">
+        <span class="title-icon">💡</span> Output Result
+      </h2>
+      <div class="result-display" id="resultDisplay">
+        <div class="result-main">
+          <div class="result-value-wrapper">
+            <span class="result-label">Output</span>
+            <span class="result-value" id="resultValue">–</span>
+          </div>
+          <div class="result-state" id="resultState">
+            <span class="state-dot"></span>
+            <span class="state-text">Press Generate</span>
+          </div>
+        </div>
+        <div class="result-equation" id="resultEquation">–</div>
+      </div>
+
+      <!-- Step-by-step -->
+      <div class="steps-section">
+        <h3 class="steps-title">Step-by-step Evaluation</h3>
+        <ol class="steps-list" id="stepsList">
+          <li class="step-item placeholder">Steps will appear after generating…</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ── Truth Table ── -->
+    <section class="panel truth-panel glass full-width">
+      <h2 class="panel-title">
+        <span class="title-icon">📊</span> Full Truth Table
+        <span class="tt-highlight-note">Current row highlighted</span>
+      </h2>
+      <div class="table-scroll">
+        <table class="truth-table" id="truthTable">
+          <thead id="ttHead"></thead>
+          <tbody id="ttBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── Gate Encyclopedia ── -->
+    <section class="panel info-panel glass full-width">
+      <h2 class="panel-title">
+        <span class="title-icon">📚</span> Gate Encyclopedia
+      </h2>
+      <div class="gate-cards" id="gateCards">
+        <!-- Filled by JS -->
+      </div>
+    </section>
+
+    <!-- ── Quiz Challenge ── -->
+    <section class="panel quiz-panel glass full-width" id="quizPanel">
+      <h2 class="panel-title">
+        <span class="title-icon">🎯</span> Quiz Challenge
+        <span class="quiz-score" id="quizScore">Score: 0/0</span>
+      </h2>
+      <div class="quiz-content" id="quizContent">
+        <div class="quiz-start">
+          <p class="quiz-intro">Test your knowledge! Guess the output or identify the gate based on the inputs.</p>
+          <button class="compute-btn quiz-btn" id="startQuizBtn">Start Quiz Mode</button>
+        </div>
+        <div class="quiz-active" id="quizActive" style="display:none">
+          <div class="quiz-question" id="quizQuestion">
+            <!-- Question goes here -->
+          </div>
+          <div class="quiz-options" id="quizOptions">
+            <!-- A/B choices -->
+          </div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+          <button class="compute-btn next-quiz-btn" id="nextQuizBtn" style="display:none">Next Question</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Logic Gate Generator · Built with HTML, CSS &amp; JavaScript</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
